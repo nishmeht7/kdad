@@ -130,8 +130,7 @@ h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--acce
     <label>Who it's for<input name="name" maxlength="40" autocomplete="name" required></label>
     <label>Team<select name="team" required><option value="">Pick a team</option><option value="AD">Team AD</option><option value="KD">Team KD</option></select></label>
     <label class="wide">What for<select name="item" id="pitem" required><option value="">Pick one</option></select></label>
-    <label id="pcustomwrap" hidden>What happened<input name="custom" maxlength="120"></label>
-    <label>Amount (THB)<input name="amount" id="pamount" type="number" inputmode="numeric" step="1" min="-20000" max="20000" required></label>
+    <label class="wide">Amount (THB), set by the item<input name="amount" id="pamount" type="text" readonly tabindex="-1" aria-readonly="true" placeholder="Pick an item"></label>
     <label class="wide">Note<input name="note" maxlength="200" placeholder="Witnesses, details, excuses"></label>
     <button type="submit">Add to the board</button>
     <p class="pmsg" id="pmsg" role="status"></p>
@@ -158,7 +157,7 @@ h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--acce
 <script>
 (function(){
   var API='/api/points', form=document.getElementById('pform'), sel=document.getElementById('pitem'),
-      amt=document.getElementById('pamount'), cw=document.getElementById('pcustomwrap'),
+      amt=document.getElementById('pamount'),
       msg=document.getElementById('pmsg'), log=document.getElementById('plog');
   if(!form) return;
   var groups=[['Earn',0],['Fines',1]], tables=document.querySelectorAll('#points table');
@@ -171,11 +170,9 @@ h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--acce
     });
     sel.appendChild(og);
   });
-  var oc=document.createElement('option'); oc.value='__custom'; oc.textContent='Something else (event win, one-off)'; sel.appendChild(oc);
   sel.addEventListener('change',function(){
-    var o=sel.options[sel.selectedIndex], custom=sel.value==='__custom';
-    cw.hidden=!custom; form.custom.required=custom;
-    if(o && o.dataset.amt){ amt.value=o.dataset.amt; } else if(custom){ amt.value=''; }
+    var o=sel.options[sel.selectedIndex];
+    amt.value=(o && o.dataset.amt)?((o.dataset.amt>0?'+':'')+o.dataset.amt):'';
   });
   try{ var n=localStorage.getItem('pname'), t=localStorage.getItem('pteam'); if(n) form.name.value=n; if(t) form.team.value=t; }catch(e){}
   function fmt(v){ return (v>0?'+':v<0?'\u2212':'')+Math.abs(v).toLocaleString('en-US'); }
@@ -203,13 +200,13 @@ h4{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--acce
   }
   form.addEventListener('submit',function(ev){
     ev.preventDefault();
-    var item=sel.value==='__custom'?form.custom.value.trim():sel.value, btn=form.querySelector('button');
-    var body={name:form.name.value.trim(),team:form.team.value,item:item,amount:Number(amt.value),note:form.note.value.trim()};
+    var item=sel.value, btn=form.querySelector('button');
+    var body={name:form.name.value.trim(),team:form.team.value,item:item,note:form.note.value.trim()};
     btn.disabled=true; msg.textContent='Adding...';
     fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){ return r.json().then(function(d){ if(!r.ok) throw new Error(d.error||'Could not add that'); return d; }); })
       .then(function(){ try{ localStorage.setItem('pname',body.name); localStorage.setItem('pteam',body.team); }catch(e){}
-        msg.textContent='Added.'; sel.value=''; amt.value=''; form.note.value=''; form.custom.value=''; cw.hidden=true; form.custom.required=false; return load(); })
+        msg.textContent='Added.'; sel.value=''; amt.value=''; form.note.value=''; return load(); })
       .catch(function(e){ msg.textContent=(e&&e.message)||'Could not add that. Try again.'; })
       .then(function(){ btn.disabled=false; });
   });

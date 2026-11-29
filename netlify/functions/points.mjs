@@ -1,6 +1,37 @@
 import { getStore } from "@netlify/blobs";
 
 const TEAMS = ["AD", "KD"];
+const ITEMS = {
+  "Slap the groom": 50,
+  "You get iced": 50,
+  "Chug a beer": 100,
+  "Take a shot with the villa chef (Oum)": 100,
+  "Make Sid mad": 200,
+  "Throw up": 200,
+  "Get thrown out of a club": 200,
+  "Get a chick to buy you a drink": 200,
+  "Trade an item of clothing with a stranger and wear it all night": 300,
+  "Get a LB to buy you a drink": 400,
+  "Makeout with a chick": 400,
+  "Win a challenge": 500,
+  "Smoke a full doob, then 3 straight tequila shots within 30 mins": 1000,
+  "Get slapped by a stranger": 1000,
+  "Go home with a chick": 1000,
+  "Makeout with LB": 5000,
+  "Go home with a LB": 10000,
+  "Say \"100%\"": -50,
+  "Mention your fiancée or girlfriend before noon": -50,
+  "Ask \"what's the plan?\"": -50,
+  "Complain about the heat": -50,
+  "Say \"I'm never drinking again\"": -100,
+  "Skip breakfast": -100,
+  "Lie about seeing an ice and don't drink": -200,
+  "Caught checking work email, phone call or Slack": -200,
+  "Last one in the van": -200,
+  "Fall asleep at a venue": -300,
+  "Lose your phone, wallet or passport, even if found": -300,
+  "Leave a man behind": -500
+};
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -42,12 +73,10 @@ export default async (req) => {
       const team = clean(b.team, 4).toUpperCase();
       const item = clean(b.item, 120);
       const note = clean(b.note, 200);
-      const amount = Math.round(Number(b.amount));
+      const amount = Object.prototype.hasOwnProperty.call(ITEMS, item) ? ITEMS[item] : null;
       if (!name) return json({ error: "Add your name" }, 400);
       if (!TEAMS.includes(team)) return json({ error: "Pick a team" }, 400);
-      if (!item) return json({ error: "Pick what it's for" }, 400);
-      if (!Number.isFinite(amount) || amount === 0 || Math.abs(amount) > 20000)
-        return json({ error: "Amount must be between -20000 and 20000" }, 400);
+      if (amount === null) return json({ error: "Pick an item from the list" }, 400);
       const ts = Date.now();
       const id = ts.toString(36) + Math.random().toString(36).slice(2, 8);
       const entry = { id, ts, name, team, item, amount, note };
