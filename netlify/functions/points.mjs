@@ -14,6 +14,7 @@ const ITEMS = {
   "Get a LB to buy you a drink": 400,
   "Makeout with a chick": 400,
   "Win a kickboxing 1v1": 500,
+  "Beat an opponent at Edward Fortyhands": 1000,
   "Win a call-out vs an opponent, small stakes": 100,
   "Win a call-out vs an opponent, medium stakes": 250,
   "Win a call-out vs an opponent, big stakes": 500,
