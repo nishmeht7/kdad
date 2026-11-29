@@ -30,7 +30,7 @@ const ITEMS = {
   "Caught checking work email, phone call or Slack": -200,
   "Last one in the van": -200,
   "Fall asleep at a venue": -300,
-  "Lose your phone, wallet or passport, even if found": -300,
+  "Lose your phone, wallet or passport for more than 30 mins, even if found": -300,
   "Leave a man behind": -500
 };
 const json = (data, status = 200) =>
