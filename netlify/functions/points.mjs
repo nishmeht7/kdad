@@ -17,6 +17,7 @@ const ITEMS = {
   "Smoke a full doob, then 3 straight tequila shots within 30 mins": 1000,
   "Get slapped by a stranger": 1000,
   "Go home with a chick": 1000,
+  "Win the final fight": 5000,
   "Makeout with LB": 5000,
   "Go home with a LB": 10000,
   "Say \"100%\"": -50,
